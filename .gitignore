@@ -1,0 +1,29 @@
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Backend
+backend/target/
+
+# IDEs e sistema operacional
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Configurações locais e dados sensíveis
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Artefatos locais de execucao e documentacao
+*.log
+/output/
+/docs/testes/**/*.txt
+/docs/testes/**/*.xml
+/docs/testes/**/*.ndjson
+/docs/testes/**/pg/
+/docs/testes/**/node_modules/
+
