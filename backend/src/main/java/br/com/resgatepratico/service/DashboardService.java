@@ -65,7 +65,7 @@ public class DashboardService {
         }
 
         return new DashboardResumo(hoje, relogio.getZone().getId(), atualizadoEm,
-                itemRepository.count(), itemRepository.countByQuantidadeDisponivel(0),
+                itemRepository.countByArquivadoFalse(), itemRepository.countByArquivadoFalseAndQuantidadeDisponivel(0),
                 entradasHoje, saidasHoje, recentes, pendencias.emprestimosAbertos(), pendencias.unidadesPendentes());
     }
 }

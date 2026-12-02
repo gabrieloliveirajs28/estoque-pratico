@@ -80,15 +80,15 @@ class DashboardTest {
     @Test
     void consultaExigeLogin() throws Exception {
         mvc.perform(get("/api/dashboard")).andExpect(status().isUnauthorized());
-        verify(itemRepository, never()).count();
+        verify(itemRepository, never()).countByArquivadoFalse();
         verify(movimentacaoRepository, never()).findTop5ByOrderByDataDescIdDesc();
     }
 
     @Test
     void gerenteRecebeIndicadoresEHistoricoSemDadosDeSenha() throws Exception {
         when(emprestimoRepository.resumirPendencias()).thenReturn(new PendenciasEmprestimosResumo(2, 7));
-        when(itemRepository.count()).thenReturn(12L);
-        when(itemRepository.countByQuantidadeDisponivel(0)).thenReturn(2L);
+        when(itemRepository.countByArquivadoFalse()).thenReturn(12L);
+        when(itemRepository.countByArquivadoFalseAndQuantidadeDisponivel(0)).thenReturn(2L);
         when(movimentacaoRepository.contarPorTipoNoPeriodo(TipoMovimentacao.ENTRADA, inicio, fim)).thenReturn(3L);
         when(movimentacaoRepository.contarPorTipoNoPeriodo(TipoMovimentacao.SAIDA, inicio, fim)).thenReturn(4L);
         Item item = new Item("Corda", "Equipamentos");
@@ -118,8 +118,8 @@ class DashboardTest {
     void funcionarioRecebeApenasSuasSaidasMesmoComParametrosForjados() throws Exception {
         when(emprestimoRepository.resumirPendenciasDoUsuario(funcionario.getEmail()))
                 .thenReturn(new PendenciasEmprestimosResumo(1, 4));
-        when(itemRepository.count()).thenReturn(12L);
-        when(itemRepository.countByQuantidadeDisponivel(0)).thenReturn(2L);
+        when(itemRepository.countByArquivadoFalse()).thenReturn(12L);
+        when(itemRepository.countByArquivadoFalseAndQuantidadeDisponivel(0)).thenReturn(2L);
         when(movimentacaoRepository.contarPorTipoDoUsuarioNoPeriodo(
                 TipoMovimentacao.SAIDA, funcionario.getEmail(), inicio, fim)).thenReturn(1L);
 
@@ -187,7 +187,7 @@ class DashboardTest {
         mvc.perform(get("/api/dashboard").session(sessao))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.detail").value("Entre novamente no sistema."));
-        verify(itemRepository, never()).count();
+        verify(itemRepository, never()).countByArquivadoFalse();
     }
 
     private MockHttpSession entrar(Usuario usuario) throws Exception {

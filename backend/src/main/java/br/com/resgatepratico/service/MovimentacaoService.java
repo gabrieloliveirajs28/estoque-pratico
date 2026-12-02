@@ -96,7 +96,11 @@ public class MovimentacaoService {
 
     private Item buscarItemParaMovimentar(Long id) {
         // O bloqueio dura até a transação terminar: a próxima operação lê o saldo atualizado.
-        return itemRepository.buscarPorIdParaAtualizar(id)
+        Item item = itemRepository.buscarPorIdParaAtualizar(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item não encontrado."));
+        if (item.isArquivado()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Item arquivado. Solicite a reativação ao Gerente antes de movimentar.");
+        }
+        return item;
     }
 }

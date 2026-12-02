@@ -85,6 +85,8 @@ Ao executar pela IDE, selecione a classe `br.com.resgatepratico.ResgatePraticoAp
 
 Ao iniciar, o Hibernate cria ou atualiza as tabelas `usuarios`, `itens`, `movimentacoes` e `emprestimos`. A coluna `itens.retornavel` começa com `false` nos itens já cadastrados.
 
+Na E12, `itens.arquivado` também começa com `false`: os cadastros existentes permanecem ativos. O arquivamento preserva os registros e permite reativação.
+
 Na E11, `usuarios.ativo` tem default `true` e `usuarios.versao_acesso` tem
 default `0`, ambos obrigatórios. Assim, a atualização de um banco anterior
 mantém suas contas ativas e preserva os cadastros existentes. Novas
@@ -260,18 +262,48 @@ nomes, desativação, confirmação/cancelamento, teclado, tela estreita e 401.
 
 ## Itens no backend
 
-Cada item possui `nome`, `categoria`, `quantidadeDisponivel` e `retornavel`. Ao cadastrar, a quantidade começa em `0`; a edição altera o cadastro sem mudar o saldo. O saldo aumenta pelas entradas e devoluções e diminui pelas saídas, sem poder ficar negativo.
+Cada item possui `nome`, `categoria`, `quantidadeDisponivel`, `retornavel` e `arquivado`. Ao cadastrar, a quantidade começa em `0` e o item fica ativo; a edição altera o cadastro sem mudar o saldo nem a situação. O saldo aumenta pelas entradas e devoluções e diminui pelas saídas, sem poder ficar negativo.
 
 Gerente pode cadastrar e editar itens. Gerente e funcionário podem consultar. As rotas exigem sessão autenticada; `POST` e `PUT` também exigem o token de `/api/auth/csrf`.
 
 ```text
-GET  /api/itens       Lista os itens por nome
+GET  /api/itens       Lista os itens ativos por nome e número
+GET  /api/itens?situacao=arquivados  Lista os arquivados
+GET  /api/itens?situacao=todos       Lista ativos e arquivados
 GET  /api/itens/{id}  Consulta um item
 POST /api/itens       Cadastra um item (GERENTE)
 PUT  /api/itens/{id}  Edita nome, categoria e opção retornável (GERENTE)
+PUT  /api/itens/{id}/arquivamento  Arquiva ou reativa (GERENTE)
 ```
 
-Corpo de `POST` e `PUT`: `{"nome":"Corda","categoria":"Equipamentos","retornavel":true}`. Se `retornavel` for omitido, o cadastro novo usa `false` e a edição preserva a opção atual. A resposta também contém `id` e `quantidadeDisponivel`.
+Corpo do cadastro e da edição: `{"nome":"Corda","categoria":"Equipamentos","retornavel":true}`. Se `retornavel` for omitido, o cadastro novo usa `false` e a edição preserva a opção atual. A resposta também contém `id`, `quantidadeDisponivel` e `arquivado`.
+
+### Arquivamento de itens — E12
+
+Regra definida em 01/12/2026: somente o gerente arquiva e reativa. Para arquivar,
+o saldo deve ser zero e não pode haver empréstimo aberto do item. A API devolve
+409 com a condição pendente quando a regra impede a operação. O corpo é
+`{"arquivado":true}` para arquivar ou `{"arquivado":false}` para reativar, com
+sessão e CSRF. Repetir a mesma situação não altera o saldo nem cria movimentação.
+
+No Estoque, **Situação** oferece Ativos (padrão), Arquivados e Todos, combinada
+com os demais filtros. O gerente confirma **Arquivar** ou **Reativar** em um
+painel. Arquivados não oferecem edição, entrada ou saída; a API também bloqueia
+essas operações, inclusive quando a tela estava aberta antes do arquivamento.
+As seleções de entrada e saída recebem somente ativos. O CSV do Estoque inclui
+a coluna **Situação** e segue a consulta filtrada.
+
+O histórico, as saídas e os empréstimos permanecem consultáveis. Se um registro
+legado já estiver arquivado com pendência, as devoluções continuam possíveis,
+com as mesmas permissões e limites, e seu saldo é preservado ao reativar.
+Os contadores de itens do Dashboard consideram somente ativos; movimentos e
+pendências continuam considerando também o histórico dos arquivados.
+
+Para testar: arquive um item com saldo zero e sem empréstimos; confira que ele
+sai da lista Ativos e aparece em Arquivados; reative e confira as ações de
+estoque. Tente arquivar outro item com saldo ou empréstimo aberto: a API deve
+recusar e a tela deve explicar a condição, sem alterar saldo ou histórico.
+Funcionários consultam os filtros, mas não recebem ações de arquivamento.
 
 Para conferir a leitura no banco real, reinicie o backend, entre como Gerente no frontend e abra `http://localhost:5173/api/itens` na mesma janela do navegador. Antes de cadastrar itens, a resposta esperada é `[]`.
 
@@ -289,13 +321,14 @@ Gerente e funcionário podem combinar a busca com os filtros **Categoria**,
 **Retornável** (Todos, Sim ou Não) e **Disponibilidade** (Todos, Com saldo ou
 Sem estoque). Com saldo significa quantidade maior que zero; Sem estoque,
 quantidade igual a zero. A contagem mostra quantos cadastros correspondem ao
-conjunto selecionado. **Limpar filtros** restaura toda a lista.
+conjunto selecionado. Desde a E12, **Limpar filtros** restaura a lista de ativos.
 
 Cada saldo recebe também a indicação textual Com saldo ou Sem estoque. Um
 estoque sem cadastros apresenta uma mensagem diferente de uma consulta sem
 resultados. Os filtros são locais à tela e voltam ao padrão ao sair dela ou
 recarregar, exceto quando o endereço contém o filtro inicial da E08; nesse
-caso, a recarga reaplica Sem estoque. A API continua fornecendo a lista completa.
+caso, a recarga reaplica Sem estoque. Desde a E12, o Estoque solicita
+`situacao=todos` e filtra localmente; as operações solicitam somente ativos.
 
 No formulário do gerente, Categoria oferece sugestões dos textos já cadastrados
 e aceita uma categoria nova. Não existe um cadastro separado de categorias.

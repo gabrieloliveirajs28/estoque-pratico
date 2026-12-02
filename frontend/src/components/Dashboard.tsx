@@ -55,12 +55,12 @@ function Dashboard({ perfil, aoNavegar }: {
 
           <dl className="dashboard-indicadores">
             <div className="dashboard-indicador">
-              <dt>Itens cadastrados</dt>
-              <dd><strong>{resumo.totalItens}</strong><p>Cadastros no estoque</p></dd>
+              <dt>Itens ativos</dt>
+              <dd><strong>{resumo.totalItens}</strong><p>Cadastros ativos no estoque</p></dd>
             </div>
             <div className={`dashboard-indicador${resumo.itensSemEstoque > 0 ? ' dashboard-alerta' : ''}`}>
               <dt>Itens sem estoque</dt>
-              <dd><strong>{resumo.itensSemEstoque}</strong><p>Cadastros de itens com saldo zero</p>
+              <dd><strong>{resumo.itensSemEstoque}</strong><p>Itens ativos com saldo zero</p>
                 <button type="button" className="botao-secundario" onClick={() => aoNavegar('estoque', 'sem-estoque')}>
                   Ver itens sem estoque
                 </button>
@@ -93,8 +93,8 @@ function Dashboard({ perfil, aoNavegar }: {
           </dl>
           <p>{gerente ? 'Pendências de todos os responsáveis, considerando todas as datas de retirada.'
             : 'Pendências somente dos seus empréstimos, considerando todas as datas de retirada.'}</p>
-          {resumo.totalItens === 0 && <p>Nenhum item cadastrado.{gerente
-            ? ' Abra o Estoque para cadastrar o primeiro item.' : ' Solicite o cadastro ao Gerente.'}</p>}
+          {resumo.totalItens === 0 && <p>Nenhum item ativo.{gerente
+            ? ' Abra o Estoque para cadastrar ou reativar um item.' : ' Solicite o cadastro ou a reativação ao Gerente.'}</p>}
           {resumo.itensSemEstoque > 0 && <p className="dashboard-aviso">
             Há itens sem quantidade disponível. Use Ver itens sem estoque para identificá-los.
           </p>}

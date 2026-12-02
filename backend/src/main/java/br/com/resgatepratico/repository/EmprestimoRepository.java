@@ -15,6 +15,12 @@ import jakarta.persistence.LockModeType;
 
 public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
 
+    @Query("""
+            select count(e) > 0 from Emprestimo e
+            where e.saida.item.id = :itemId and e.saida.quantidade > e.quantidadeDevolvida
+            """)
+    boolean existeAbertoDoItem(@Param("itemId") Long itemId);
+
     @EntityGraph(attributePaths = {"saida", "saida.item", "saida.responsavel"})
     List<Emprestimo> findAllByOrderByIdDesc();
 

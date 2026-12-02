@@ -27,7 +27,10 @@ export interface Item {
   categoria: string
   quantidadeDisponivel: number
   retornavel: boolean
+  arquivado: boolean
 }
+
+export type SituacaoItens = 'ativos' | 'arquivados' | 'todos'
 
 export interface DadosItem {
   nome: string
@@ -243,16 +246,20 @@ export function definirUsuarioAtivo(id: number, ativo: boolean): Promise<Usuario
   return gravarAlteracaoUsuario(`/api/usuarios/${id}/situacao`, { ativo })
 }
 
-function conferirRespostaItens(resposta: Response): void {
+async function conferirRespostaItens(resposta: Response): Promise<void> {
   if (resposta.status === 403) throw new Error('Você não tem permissão para esta operação.')
   if (resposta.status === 400) throw new Error('Confira o nome e a categoria do item.')
   if (resposta.status === 404) throw new Error('Item não encontrado. Atualize a página para consultar o estoque.')
+  if (resposta.status === 409) {
+    const erro = await resposta.json().catch(() => null)
+    throw new Error(typeof erro?.detail === 'string' ? erro.detail : 'O item não permite esta operação. Atualize o estoque.')
+  }
   if (!resposta.ok) throw new Error('Não foi possível acessar o estoque. Tente novamente.')
 }
 
-export async function listarItens(): Promise<Item[]> {
-  const resposta = await consultarProtegido('/api/itens')
-  conferirRespostaItens(resposta)
+export async function listarItens(situacao: SituacaoItens = 'ativos'): Promise<Item[]> {
+  const resposta = await consultarProtegido(`/api/itens${situacao === 'ativos' ? '' : `?situacao=${situacao}`}`)
+  await conferirRespostaItens(resposta)
   return resposta.json()
 }
 
@@ -266,7 +273,18 @@ export async function salvarItem(dados: DadosItem, id?: number): Promise<Item> {
     },
     body: JSON.stringify(dados),
   })
-  conferirRespostaItens(resposta)
+  await conferirRespostaItens(resposta)
+  return resposta.json()
+}
+
+export async function definirItemArquivado(id: number, arquivado: boolean): Promise<Item> {
+  const csrf = await tokenCsrf()
+  const resposta = await consultarProtegido(`/api/itens/${id}/arquivamento`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+    body: JSON.stringify({ arquivado }),
+  })
+  await conferirRespostaItens(resposta)
   return resposta.json()
 }
 

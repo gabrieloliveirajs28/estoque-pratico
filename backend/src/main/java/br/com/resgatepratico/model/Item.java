@@ -30,6 +30,10 @@ public class Item {
     @ColumnDefault("false")
     private boolean retornavel;
 
+    @Column(nullable = false)
+    @ColumnDefault("false")
+    private boolean arquivado;
+
     protected Item() {
         // Construtor exigido pelo JPA.
     }
@@ -51,6 +55,14 @@ public class Item {
 
     public boolean isRetornavel() {
         return retornavel;
+    }
+
+    public boolean isArquivado() {
+        return arquivado;
+    }
+
+    public void definirArquivado(boolean arquivado) {
+        this.arquivado = arquivado;
     }
 
     public void registrarEntrada(int quantidade) {
