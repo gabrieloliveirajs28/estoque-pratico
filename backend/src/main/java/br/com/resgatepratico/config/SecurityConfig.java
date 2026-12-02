@@ -1,6 +1,7 @@
 package br.com.resgatepratico.config;
 
 import java.util.Locale;
+import jakarta.servlet.DispatcherType;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,6 +42,9 @@ public class SecurityConfig {
         // Antes do CSRF: sessão revogada retorna 401 também em operações de escrita.
         http.addFilterBefore(new VerificarSessaoFilter(usuarios), CsrfFilter.class);
         http.authorizeHttpRequests(autorizacao -> autorizacao
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**").permitAll()
+                .requestMatchers(HttpMethod.HEAD, "/", "/index.html", "/assets/**").permitAll()
                 .requestMatchers("/api/health", "/api/auth/csrf").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/dashboard").hasAnyRole("GERENTE", "FUNCIONARIO")
                 .requestMatchers("/api/emprestimos", "/api/emprestimos/**").hasAnyRole("GERENTE", "FUNCIONARIO")

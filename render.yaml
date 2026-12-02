@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: estoque-pratico-resgate
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: codex/render-demo
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: RENDER_DATABASE_URL
+        fromDatabase:
+          name: estoque-pratico-resgate-db
+          property: connectionString
+      - key: DB_USERNAME
+        fromDatabase:
+          name: estoque-pratico-resgate-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: estoque-pratico-resgate-db
+          property: password
+      - key: BOOTSTRAP_MANAGER_EMAIL
+        value: gerente@demo.example
+      - key: BOOTSTRAP_MANAGER_PASSWORD
+        generateValue: true
+
+databases:
+  - name: estoque-pratico-resgate-db
+    plan: free
+    region: virginia
+    postgresMajorVersion: "18"
+    ipAllowList: []

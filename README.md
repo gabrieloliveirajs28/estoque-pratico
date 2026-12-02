@@ -1,5 +1,7 @@
 # Resgate Prático
 
+Para publicar a demonstração Estoque Prático, consulte o [guia de implantação no Render](deploy/README.md).
+
 Sistema web acadêmico para controle de materiais e equipamentos de um centro de treinamento de bombeiros e resgate.
 
 O projeto possui login, sessão, alteração da própria senha, controle básico de usuários, Dashboard, cadastro e consulta de estoque, entradas, saídas, empréstimos e devoluções com histórico. Os perfis são `GERENTE` e `FUNCIONARIO`.

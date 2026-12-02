@@ -258,7 +258,7 @@ function App() {
     return (
       <main className="pagina pagina-login">
         <section className="cartao cartao-login">
-          <p className="identificacao">Resgate Prático</p>
+          <p className="identificacao">Estoque Prático</p>
           <h1>Entrar</h1>
           <p>Use a conta autorizada para acessar o sistema.</p>
           {mensagem && <p className="sucesso" role="status">{mensagem}</p>}
@@ -282,7 +282,7 @@ function App() {
       <ConfirmacaoDescarte />
       <a className="pular-conteudo" href="#conteudo-principal" onClick={(evento) => { evento.preventDefault(); conteudo.current?.focus() }}>Pular para o conteúdo</a>
       <aside className="barra-lateral">
-        <p className="identificacao">Resgate Prático</p>
+        <p className="identificacao">Estoque Prático</p>
         <p className="subtitulo-marca">Controle de estoque</p>
         <button ref={botaoMenu} className="alternar-menu" type="button" aria-expanded={menuAberto}
           aria-controls="menu-principal" onClick={() => setMenuAberto(!menuAberto)}>
@@ -326,7 +326,7 @@ function App() {
       <main ref={conteudo} className="conteudo" id="conteudo-principal" tabIndex={-1}>
         <header className="cabecalho">
           <div>
-            <p className="identificacao">Resgate Prático</p>
+            <p className="identificacao">Estoque Prático</p>
             <h1>Olá, {usuario.nome}</h1>
             <p>Perfil: {usuario.perfil === 'GERENTE' ? 'Gerente' : 'Funcionário'}</p>
           </div>
